@@ -1,0 +1,8 @@
+*.o
+*.d
+*.kext/
+RTLBluetoothFirmware/RTLFirmwareData.hpp
+RTLBluetoothFirmware/Resources/
+build/
+dist/
+.DS_Store

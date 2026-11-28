@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+    "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>com.opendev.RTLBluetoothFirmware</string>
+
+    <key>CFBundleName</key>
+    <string>RTLBluetoothFirmware</string>
+
+    <key>CFBundleVersion</key>
+    <string>1.2.0</string>
+
+    <key>CFBundleShortVersionString</key>
+    <string>1.2.0</string>
+
+    <key>CFBundlePackageType</key>
+    <string>KEXT</string>
+
+    <key>CFBundleExecutable</key>
+    <string>RTLBluetoothFirmware</string>
+
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+
+    <key>OSBundleCompatibleVersion</key>
+    <string>1.0.0</string>
+
+    <key>OSBundleRequired</key>
+    <string>Root</string>
+
+    <key>OSBundleLibraries</key>
+    <dict>
+        <key>com.apple.iokit.IOUSBHostFamily</key>
+        <string>1.2</string>
+        <key>com.apple.kpi.iokit</key>
+        <string>16.7</string>
+        <key>com.apple.kpi.libkern</key>
+        <string>16.7</string>
+        <key>com.apple.kpi.mach</key>
+        <string>16.7</string>
+    </dict>
+
+    <key>IOKitPersonalities</key>
+    <dict>
+        <!--
+            Realtek RTL8821C combo Bluetooth Radio (VID 0x0BDA = 3034, PID 0xB00E = 45070).
+            Custom IOMatchCategory: coexists with the default-category driver so
+            bluetoothd (patched by BlueToolFixup) can claim the device from userspace
+            after we upload firmware and close all USB handles.
+        -->
+        <key>RTLBluetoothFirmware_8821C_B00E</key>
+        <dict>
+            <key>CFBundleIdentifier</key>
+            <string>com.opendev.RTLBluetoothFirmware</string>
+
+            <key>IOClass</key>
+            <string>RTLBluetoothFirmware</string>
+
+            <key>IOProviderClass</key>
+            <string>IOUSBHostDevice</string>
+
+            <key>idVendor</key>
+            <integer>3034</integer>
+
+            <key>idProduct</key>
+            <integer>45070</integer>
+
+            <key>IOProbeScore</key>
+            <integer>4000</integer>
+
+            <key>IOMatchCategory</key>
+            <string>RTLBluetoothFirmware</string>
+        </dict>
+    </dict>
+</dict>
+</plist>
