@@ -18,8 +18,10 @@ RES = HERE / "Resources"
 FW = RES / "rtl8821c_fw.bin"
 CFG = RES / "rtl8821c_config.bin"
 
-BASE = ("https://git.kernel.org/pub/scm/linux/kernel/git/firmware/"
-        "linux-firmware.git/plain/rtl_bt/")
+URLS = [
+    "https://gitlab.com/kernel-firmware/linux-firmware/-/raw/main/rtl_bt/",
+    "https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/rtl_bt/",
+]
 
 
 def fetch(path: Path) -> None:
@@ -34,17 +36,22 @@ def fetch(path: Path) -> None:
             print(f"  extracted {path.name} from {local_zst} ({len(data)} bytes)")
             return
 
-    url = BASE + path.name
-    print(f"  downloading {path.name} from linux-firmware...")
-    try:
-        with urllib.request.urlopen(url, timeout=60) as r:
-            data = r.read()
-    except Exception as e:
-        sys.exit(f"ERROR: could not download {url}\n  {e}")
-    if not data:
-        sys.exit(f"ERROR: downloaded {path.name} is empty.")
-    path.write_bytes(data)
-    print(f"    saved {len(data)} bytes")
+    last_err = None
+    for base in URLS:
+        url = base + path.name
+        print(f"  downloading {path.name} from {url}...")
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                data = r.read()
+            if data:
+                path.write_bytes(data)
+                print(f"    saved {len(data)} bytes")
+                return
+        except Exception as e:
+            last_err = e
+            print(f"    failed ({e}), trying next mirror...")
+    sys.exit(f"ERROR: could not download {path.name}: {last_err}")
 
 
 def c_array(name: str, data: bytes) -> str:
