@@ -85,6 +85,11 @@ BLOCK_ENTRIES = [
     }
 ]
 
+NVRAM_ADD_BT_KEYS = {
+    "bluetoothExternalDongleFailed": b"\x00",
+    "bluetoothInternalControllerInfo": b"\x00" * 14,
+}
+
 NVRAM_DELETE_BT_KEYS = [
     "bluetoothExternalDongleFailed",
     "bluetoothInternalControllerInfo",
@@ -105,9 +110,12 @@ def main() -> None:
             "Block": BLOCK_ENTRIES,
         },
         "NVRAM": {
+            "Add": {
+                NVRAM_GUID: NVRAM_ADD_BT_KEYS,
+            },
             "Delete": {
                 NVRAM_GUID: NVRAM_DELETE_BT_KEYS,
-            }
+            },
         },
     }
     args.out_snippet.parent.mkdir(parents=True, exist_ok=True)
@@ -129,6 +137,9 @@ def main() -> None:
 
         kernel_block = cfg["Kernel"].setdefault("Block", [])
         kernel_block.extend(BLOCK_ENTRIES)
+
+        nvram_add = cfg.setdefault("NVRAM", {}).setdefault("Add", {}).setdefault(NVRAM_GUID, {})
+        nvram_add.update(NVRAM_ADD_BT_KEYS)
 
         nvram_del = cfg.setdefault("NVRAM", {}).setdefault("Delete", {}).setdefault(NVRAM_GUID, [])
         for k in NVRAM_DELETE_BT_KEYS:
